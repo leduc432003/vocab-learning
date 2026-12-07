@@ -111,7 +111,7 @@ export default function SpeakingMode({ vocabulary, onExit, theme }) {
             </div>
 
             {/* Main Card */}
-            <div className="w-full max-w-2xl bg-white dark:bg-white/5 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-[2.5rem] p-8 md:p-12 shadow-2xl flex flex-col items-center text-center relative overflow-hidden">
+            <div className="w-full max-w-2xl bg-white/90 dark:bg-white/[0.04] backdrop-blur-md border border-gray-200 dark:border-white/10 rounded-[2.5rem] p-8 md:p-12 shadow-xl flex flex-col items-center text-center relative overflow-hidden">
 
                 {/* Mode Switcher */}
                 {currentWord.example && (
@@ -219,7 +219,7 @@ export default function SpeakingMode({ vocabulary, onExit, theme }) {
 
                 {/* Feedback */}
                 {feedback && (
-                    <p className={`mt-6 font-bold text-lg animate-bounce ${feedback === 'correct' ? 'text-green-500' : 'text-red-500'}`}>
+                    <p className={`mt-6 font-bold text-lg animate-in fade-in zoom-in ${feedback === 'correct' ? 'text-green-500' : 'text-red-500'}`}>
                         {feedback === 'correct' ? (t('speaking.excellent') || "Excellent!") : (t('speaking.tryAgain') || "Try again!")}
                     </p>
                 )}

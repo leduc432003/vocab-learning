@@ -155,8 +155,8 @@ export default function WriteMode({ vocabulary, onUpdateStats, onExit }) {
             </div>
 
             <div className="max-w-3xl mx-auto">
-                <div className="glass-effect rounded-[2rem] md:rounded-[3rem] p-6 md:p-12 border border-white/5 shadow-2xl relative overflow-hidden flex flex-col items-center min-h-[400px] md:min-h-[500px]">
-                    <div className="absolute top-0 right-0 w-80 h-80 bg-primary-500/5 blur-[120px] -z-10" />
+                <div className="glass-effect rounded-[2rem] md:rounded-[3rem] p-6 md:p-12 border border-white/5 shadow-xl relative overflow-hidden flex flex-col items-center min-h-[400px] md:min-h-[500px]">
+                    <div className="absolute top-0 right-0 w-80 h-80 bg-[radial-gradient(circle,rgba(102,126,234,0.12)_0%,transparent_70%)] -z-10 pointer-events-none" />
 
                     <div className="text-center mb-8 md:mb-12">
                         <span className="inline-block px-4 py-1.5 bg-secondary-500/10 text-secondary-400 text-[8px] md:text-[10px] font-black rounded-full uppercase tracking-widest mb-4 md:mb-6 border border-secondary-500/20 shadow-sm">

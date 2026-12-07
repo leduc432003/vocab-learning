@@ -160,16 +160,16 @@ export default function MatchMode({ vocabulary, onExit }) {
                 </div>
 
                 {!isRunning && !isComplete && (
-                    <div className="text-center animate-bounce mt-8">
-                        <div className="inline-block px-8 py-4 bg-white/5 border border-white/10 rounded-full backdrop-blur-md">
+                    <div className="text-center animate-pulse-soft mt-8">
+                        <div className="inline-block px-8 py-4 bg-white/5 border border-white/10 rounded-full backdrop-blur-sm">
                             <p className="text-lg font-bold text-primary-400">{t('match.startHint')}</p>
                         </div>
                     </div>
                 )}
 
                 {isComplete && (
-                    <div className="fixed inset-0 bg-gray-950/80 backdrop-blur-xl flex items-center justify-center z-50 p-4">
-                        <div className="glass-effect rounded-[3rem] p-12 max-w-md w-full text-center border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] animate-in zoom-in duration-500">
+                    <div className="fixed inset-0 bg-gray-950/75 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
+                        <div className="glass-effect rounded-[3rem] p-12 max-w-md w-full text-center border border-white/10 shadow-2xl animate-in zoom-in duration-300">
                             <div className="w-24 h-24 bg-gradient-to-r from-green-400 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg shadow-green-500/50">
                                 <span className="text-5xl">⚡</span>
                             </div>

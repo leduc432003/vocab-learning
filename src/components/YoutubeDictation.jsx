@@ -456,7 +456,7 @@ const YoutubeDictation = ({ user, onExit }) => {
             <div className="w-full max-w-4xl space-y-6">
                 {/* Admin Area */}
                 {isAdmin && (
-                    <div className="bg-slate-800/40 backdrop-blur-xl p-5 md:p-6 rounded-[2rem] border border-white/5 shadow-2xl space-y-5">
+                    <div className="bg-slate-800/40 backdrop-blur-md p-5 md:p-6 rounded-[2rem] border border-white/5 shadow-xl space-y-5">
                         <div className="flex flex-col md:flex-row gap-3">
                             <div className="flex-1">
                                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 pl-1">Link Video YouTube</p>
@@ -598,7 +598,7 @@ const YoutubeDictation = ({ user, onExit }) => {
                         </div>
 
                         {/* Control & Input Layer */}
-                        <div className="bg-slate-800/60 backdrop-blur-xl p-5 md:p-8 rounded-[2rem] shadow-2xl border border-white/5 space-y-5">
+                        <div className="bg-slate-800/60 backdrop-blur-md p-5 md:p-8 rounded-[2rem] shadow-xl border border-white/5 space-y-5">
                             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
                                 <div className="flex items-center gap-1.5 order-2 sm:order-1">
                                     <button onClick={() => handlePrev(true)} disabled={currentIndex === 0} className="p-2.5 bg-slate-900/80 hover:bg-slate-700/80 rounded-xl disabled:opacity-10 transition-all border border-white/5">

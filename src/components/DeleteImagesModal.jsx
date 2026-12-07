@@ -54,18 +54,18 @@ export default function DeleteImagesModal({ isOpen, onClose, onConfirm, vocabula
     );
 
     return (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-300">
-            <div className="glass-effect rounded-[2rem] p-8 max-w-md w-full border border-white/5 shadow-2xl animate-in zoom-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-300">
+            <div className="glass-strong rounded-[2rem] p-8 max-w-md w-full shadow-2xl animate-in zoom-in slide-in-from-bottom-4 duration-300">
                 <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
                     <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
                 </div>
 
-                <h3 className="text-2xl font-black text-white text-center mb-2">
+                <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white text-center mb-2">
                     {t('common.deleteImages') || 'Xóa ảnh minh họa'}
                 </h3>
-                <p className="text-gray-400 text-center mb-8 font-medium">
+                <p className="text-gray-600 dark:text-gray-400 text-center mb-8 font-medium">
                     {t('common.deleteImagesDesc') || 'Chọn nguồn ảnh bạn muốn xóa. Hành động này không thể hoàn tác.'}
                 </p>
 
@@ -74,9 +74,9 @@ export default function DeleteImagesModal({ isOpen, onClose, onConfirm, vocabula
                         <label
                             key={source.id}
                             onClick={() => handleToggle(source.id)}
-                            className={`flex items-center justify-between p-4 rounded-xl border transition-all cursor-pointer group ${selectedSources[source.id]
+                            className={`flex items-center justify-between p-4 rounded-xl border transition-colors cursor-pointer group ${selectedSources[source.id]
                                 ? 'bg-red-500/10 border-red-500/50'
-                                : 'bg-white/5 border-white/10 hover:bg-white/10'
+                                : 'bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10'
                                 }`}
                         >
                             <div className="flex items-center gap-3">
@@ -90,11 +90,11 @@ export default function DeleteImagesModal({ isOpen, onClose, onConfirm, vocabula
                                         </svg>
                                     )}
                                 </div>
-                                <span className={`font-medium ${selectedSources[source.id] ? 'text-white' : 'text-gray-400'}`}>
+                                <span className={`font-medium ${selectedSources[source.id] ? 'text-gray-900 dark:text-white' : 'text-gray-600 dark:text-gray-400'}`}>
                                     {source.label}
                                 </span>
                             </div>
-                            <span className="text-sm font-bold text-gray-500 bg-black/20 px-2 py-1 rounded-lg">
+                            <span className="text-sm font-bold text-gray-600 dark:text-gray-400 bg-gray-200/70 dark:bg-black/20 px-2 py-1 rounded-lg">
                                 {source.count}
                             </span>
                         </label>
@@ -104,14 +104,14 @@ export default function DeleteImagesModal({ isOpen, onClose, onConfirm, vocabula
                 <div className="flex gap-3">
                     <button
                         onClick={onClose}
-                        className="flex-1 py-4 glass-effect rounded-2xl font-bold text-gray-400 hover:bg-white/10 transition-all"
+                        className="flex-1 py-3.5 glass-effect rounded-2xl font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
                     >
                         {t('common.cancel')}
                     </button>
                     <button
                         onClick={handleConfirm}
                         disabled={totalSelected === 0}
-                        className="flex-1 py-4 bg-gradient-to-r from-red-600 to-red-500 rounded-2xl font-bold text-white hover:shadow-lg hover:shadow-red-500/20 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 py-3.5 bg-gradient-to-r from-red-600 to-red-500 rounded-2xl font-bold text-white hover:shadow-lg hover:shadow-red-500/20 active:scale-95 transition-[transform,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {t('common.delete')} ({totalSelected})
                     </button>

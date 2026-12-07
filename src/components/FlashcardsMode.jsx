@@ -197,7 +197,7 @@ export default function FlashcardsMode({ vocabulary, statusCounts, onUpdateSRS, 
 
                 {/* Main Study Area */}
                 <div className="flex-1 flex flex-col items-center justify-center gap-4 md:gap-8 relative min-h-0">
-                    <div className={`absolute w-[300px] h-[300px] rounded-full blur-[80px] transition-all duration-1000 opacity-10 ${isFlipped ? 'bg-indigo-600' : 'bg-primary-600'}`}></div>
+                    <div className={`absolute w-[340px] h-[340px] rounded-full transition-opacity duration-500 pointer-events-none ${isFlipped ? 'bg-[radial-gradient(circle,rgba(99,102,241,0.14)_0%,transparent_70%)]' : 'bg-[radial-gradient(circle,rgba(102,126,234,0.14)_0%,transparent_70%)]'}`}></div>
 
                     <div
                         className="relative w-full max-w-2xl md:max-w-4xl h-full max-h-[75vh] md:max-h-[85vh] perspective-2000 cursor-pointer"
@@ -207,18 +207,17 @@ export default function FlashcardsMode({ vocabulary, statusCounts, onUpdateSRS, 
                             setIsFlipped(!isFlipped);
                         }}
                     >
-                        <div className={`relative w-full h-full preserve-3d transition-transform duration-700 will-change-transform ${isFlipped ? 'rotate-y-180' : ''}`}>
+                        <div className={`relative w-full h-full preserve-3d transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${isFlipped ? 'rotate-y-180' : ''}`}>
                             {/* FRONT SIDE */}
                             <div className="absolute inset-0 backface-hidden">
-                                <div className="h-full glass-effect rounded-[2.5rem] md:rounded-[3.5rem] border border-gray-200 dark:border-white/10 flex flex-col items-center justify-center p-6 md:p-10 shadow-2xl relative overflow-hidden group bg-white dark:bg-white/5">
+                                <div className="h-full glass-effect rounded-[2.5rem] md:rounded-[3.5rem] border border-gray-200 dark:border-white/10 flex flex-col items-center justify-center p-6 md:p-10 shadow-lg dark:shadow-2xl relative overflow-hidden group bg-white dark:bg-white/5">
                                     {currentCard.image && (
-                                        <div className="mb-6 md:mb-10 relative group-hover:scale-105 transition-transform duration-500 will-change-transform">
-                                            <div className="absolute -inset-4 bg-primary-500/20 blur-2xl rounded-full"></div>
+                                        <div className="mb-6 md:mb-10 relative group-hover:scale-[1.03] transition-transform duration-300 ease-out">
                                             <img
                                                 src={currentCard.image}
                                                 alt=""
                                                 decoding="async"
-                                                className="w-28 h-28 md:w-56 md:h-56 object-cover rounded-3xl relative shadow-2xl border-2 border-white/10"
+                                                className="w-28 h-28 md:w-56 md:h-56 object-cover rounded-3xl relative shadow-lg border-2 border-white/10"
                                             />
                                         </div>
                                     )}
@@ -330,7 +329,7 @@ export default function FlashcardsMode({ vocabulary, statusCounts, onUpdateSRS, 
                     </div>
 
                     {/* EVALUATION BAR - Very compact on mobile */}
-                    <div className={`w-full max-w-2xl transition-all duration-700 delay-100 ${isFlipped ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-4 scale-95 pointer-events-none'}`}>
+                    <div className={`w-full max-w-2xl transition-[opacity,transform] duration-300 ease-out ${isFlipped ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-3 scale-95 pointer-events-none'}`}>
                         <div className="grid grid-cols-4 gap-2 md:gap-4 px-1">
                             {[
                                 { id: 'again', label: t('flashcards.again'), color: 'rose', time: '<10m', key: '1', classes: 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20 text-rose-600 dark:text-rose-500' },

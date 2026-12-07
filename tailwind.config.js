@@ -362,30 +362,6 @@ export default {
                     '-webkit-background-clip': 'text',
                     'color': 'transparent',
                 },
-                '.glass': {
-                    'background': 'rgba(255, 255, 255, 0.1)',
-                    'backdrop-filter': 'blur(12px)',
-                    '-webkit-backdrop-filter': 'blur(12px)',
-                    'border': '1px solid rgba(255, 255, 255, 0.1)',
-                },
-                '.glass-dark': {
-                    'background': 'rgba(0, 0, 0, 0.2)',
-                    'backdrop-filter': 'blur(12px)',
-                    '-webkit-backdrop-filter': 'blur(12px)',
-                    'border': '1px solid rgba(255, 255, 255, 0.05)',
-                },
-                '.glass-strong': {
-                    'background': 'rgba(255, 255, 255, 0.2)',
-                    'backdrop-filter': 'blur(20px)',
-                    '-webkit-backdrop-filter': 'blur(20px)',
-                    'border': '1px solid rgba(255, 255, 255, 0.2)',
-                },
-                '.glass-subtle': {
-                    'background': 'rgba(255, 255, 255, 0.05)',
-                    'backdrop-filter': 'blur(8px)',
-                    '-webkit-backdrop-filter': 'blur(8px)',
-                    'border': '1px solid rgba(255, 255, 255, 0.05)',
-                },
             };
             addUtilities(newUtilities);
 

@@ -161,8 +161,8 @@ const TestMode = ({ vocabulary, onUpdateStats, onExit }) => {
             </div>
 
             <div className="max-w-4xl mx-auto">
-                <div className="w-full glass-effect rounded-[2rem] md:rounded-[3rem] p-6 md:p-12 shadow-2xl relative overflow-hidden border border-white/5">
-                    <div className="absolute top-0 right-0 w-80 h-80 bg-primary-500/5 blur-[120px] -z-10" />
+                <div className="w-full glass-effect rounded-[2rem] md:rounded-[3rem] p-6 md:p-12 shadow-xl relative overflow-hidden border border-white/5">
+                    <div className="absolute top-0 right-0 w-80 h-80 bg-[radial-gradient(circle,rgba(102,126,234,0.12)_0%,transparent_70%)] -z-10 pointer-events-none" />
 
                     <div className="text-center mb-8 md:mb-12 pb-6 md:pb-10 border-b border-white/5">
                         {currentQuestion.word.image && (

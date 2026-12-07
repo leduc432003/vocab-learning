@@ -40,7 +40,7 @@ export default function Auth() {
 
                 <div className="relative glass-effect rounded-[3rem] p-10 md:p-14 border border-white/10 shadow-2xl bg-white/5 text-center">
                     <div className="mb-10">
-                        <div className="text-6xl mb-6 animate-bounce-slow">🚀</div>
+                        <div className="text-6xl mb-6 animate-float">🚀</div>
                         <h1 className="text-5xl font-black text-white tracking-tighter mb-4">
                             Vocab<span className="text-primary-500">Master</span>
                         </h1>

@@ -556,8 +556,8 @@ export default function LearnMode({ vocabulary, onUpdateStats, onExit, isReview 
             </div>
 
             <div className="max-w-3xl mx-auto w-full">
-                <div className="glass-effect rounded-[2rem] md:rounded-[2.5rem] p-5 md:p-12 border-white/5 shadow-2xl relative overflow-hidden min-h-[350px] md:min-h-[500px] flex flex-col justify-center">
-                    <div className="absolute top-0 right-0 w-80 h-80 bg-primary-500/5 blur-[120px] -z-10" />
+                <div className="glass-effect rounded-[2rem] md:rounded-[2.5rem] p-5 md:p-12 border-white/5 shadow-xl relative overflow-hidden min-h-[350px] md:min-h-[500px] flex flex-col justify-center">
+                    <div className="absolute top-0 right-0 w-80 h-80 bg-[radial-gradient(circle,rgba(102,126,234,0.12)_0%,transparent_70%)] -z-10 pointer-events-none" />
 
                     <div className="text-center mb-6 md:mb-10">
                         <div className="flex flex-col items-center gap-2 mb-4 md:mb-6">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { Toaster, toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -17,15 +17,18 @@ import SetSelector from '../components/SetSelector';
 import ConfirmDialog from '../components/ConfirmDialog';
 import DeleteImagesModal from '../components/DeleteImagesModal';
 import DictionaryPopup from '../components/DictionaryPopup';
-import { MotionDiv, MotionButton, motion } from '../components/ui/Motion';
+import { MotionDiv, MotionButton } from '../components/ui/Motion';
 import Skeleton, { SkeletonVocabCard } from '../components/ui/Skeleton';
+
+const INITIAL_VISIBLE_CARDS = 24;
+const LOAD_MORE_STEP = 24;
 
 // Loading Component
 const ModeLoading = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-950">
-    <div className="flex flex-col items-center gap-4">
-      <div className="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
-      <p className="text-gray-400 font-medium animate-pulse">Loading mode...</p>
+  <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#020617] transition-colors duration-200">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-10 h-10 border-[3px] border-primary-500 border-t-transparent rounded-full animate-spin"></div>
+      <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">Loading mode...</p>
     </div>
   </div>
 );
@@ -64,15 +67,21 @@ export default function Page() {
   const [isLoading, setIsLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
 
-  // Check for reduced motion preference
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  // Debounce search query without delaying controlled input display
+  const searchDebounceRef = useRef(null);
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(searchTerm);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_CARDS);
+  const loadMoreRef = useRef(null);
+
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
-    const handler = (e) => setPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener('change', handler);
-    return () => mediaQuery.removeEventListener('change', handler);
-  }, []);
+    clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => setDebouncedSearchTerm(searchTerm), 150);
+    return () => clearTimeout(searchDebounceRef.current);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_CARDS);
+  }, [debouncedSearchTerm, currentSet?.id]);
 
   // Mount check for SSR
   useEffect(() => {
@@ -148,23 +157,23 @@ export default function Page() {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
     if (error) toast.error(error.message);
     else toast.success(i18n.language === 'vi' ? 'Đã đăng xuất' : 'Logged out');
-  };
+  }, [i18n.language, toast]);
 
-  const toggleLanguage = () => {
+  const toggleLanguage = useCallback(() => {
     const newLang = i18n.language === 'vi' ? 'en' : 'vi';
     i18n.changeLanguage(newLang);
-  };
+  }, [i18n.language]);
 
-  const handleSelectSet = async (setId) => {
+  const handleSelectSet = useCallback(async (setId) => {
     await storage.setCurrentSet(setId);
     await loadData();
-  };
+  }, [loadData]);
 
-  const handleCreateSet = async (name, description) => {
+  const handleCreateSet = useCallback(async (name, description) => {
     const toastId = toast.loading(t('common.creatingSet'));
     const newSet = await storage.createSet(name, description);
 
@@ -175,9 +184,9 @@ export default function Page() {
     } else {
       toast.error(t('common.createSetError'), { id: toastId });
     }
-  };
+  }, [loadData, t, toast]);
 
-  const handleDeleteSet = (setId) => {
+  const handleDeleteSet = useCallback((setId) => {
     const set = sets.find(s => s.id === setId);
     setDeleteConfirm({
       isOpen: true,
@@ -186,9 +195,9 @@ export default function Page() {
       title: t('common.deleteSet'),
       message: `${t('common.confirmDeleteSet')} "${set?.name}"?`
     });
-  };
+  }, [sets, t]);
 
-  const confirmDelete = async () => {
+  const confirmDelete = useCallback(async () => {
     const toastId = toast.loading('Đang xử lý...');
     try {
       let success = false;
@@ -209,9 +218,9 @@ export default function Page() {
       setDeleteConfirm({ isOpen: false, type: null, id: null, title: '', message: '' });
       await loadData();
     }
-  };
+  }, [deleteConfirm, loadData, t, toast]);
 
-  const handleAddWord = async (wordData) => {
+  const handleAddWord = useCallback(async (wordData) => {
     if (editWord) {
       await storage.updateWord(editWord.id, wordData);
       setEditWord(null);
@@ -219,9 +228,9 @@ export default function Page() {
       await storage.addWord(wordData);
     }
     await loadData();
-  };
+  }, [editWord, loadData]);
 
-  const handleSaveSelectedWord = (word) => {
+  const handleSaveSelectedWord = useCallback((word) => {
     const cleanedWord = word.trim();
     if (!cleanedWord) return;
     setEditWord(null);
@@ -234,9 +243,9 @@ export default function Page() {
         termInput.select();
       }
     }, 0);
-  };
+  }, []);
 
-  const handleAutoFill = () => {
+  const handleAutoFill = useCallback(() => {
     const missingCount = vocabulary.filter(w => !w.image).length;
     if (missingCount === 0) {
       toast.success(t('common.allImagesExist'));
@@ -247,9 +256,9 @@ export default function Page() {
       isOpen: true,
       count: missingCount
     });
-  };
+  }, [vocabulary, t, toast]);
 
-  const processAutoFill = async () => {
+  const processAutoFill = useCallback(async () => {
     setIsAutoFilling(true);
     const toastId = toast.loading(t('common.autoFillingImages'));
 
@@ -273,9 +282,9 @@ export default function Page() {
       setIsAutoFilling(false);
       setAutoFillProgress({ current: 0, total: 0 });
     }
-  };
+  }, [vocabulary, loadData, t, toast]);
 
-  const handleDeleteImages = async (sources) => {
+  const handleDeleteImages = useCallback(async (sources) => {
     const toastId = toast.loading('Đang xóa ảnh...');
     try {
       const updates = [];
@@ -304,24 +313,29 @@ export default function Page() {
       console.error(error);
       toast.error('Lỗi khi xóa ảnh', { id: toastId });
     }
-  };
+  }, [vocabulary, loadData, t, toast]);
 
-  const handleToggleStar = async (id) => {
+  const handleToggleStar = useCallback(async (id) => {
     await storage.toggleStar(id);
     await loadData();
-  };
+  }, [loadData]);
 
-  const handleUpdateStats = async (id, isCorrect, mode) => {
+  const handleEditWord = useCallback((word) => {
+    setEditWord(word);
+    setShowAddModal(true);
+  }, []);
+
+  const handleUpdateStats = useCallback(async (id, isCorrect, mode) => {
     await storage.updateStats(id, isCorrect, mode);
     await loadData();
-  };
+  }, [loadData]);
 
-  const handleSRSUpdate = async (id, rating) => {
+  const handleSRSUpdate = useCallback(async (id, rating) => {
     await storage.updateSRS(id, rating);
     await loadData();
-  };
+  }, [loadData]);
 
-  const handleDeleteWord = (id) => {
+  const handleDeleteWord = useCallback((id) => {
     setDeleteConfirm({
       isOpen: true,
       type: 'word',
@@ -329,22 +343,23 @@ export default function Page() {
       title: t('common.deleteWord'),
       message: t('common.confirmDeleteWord')
     });
-  };
+  }, [t]);
 
-  const handleImport = async (words) => {
+  const handleImport = useCallback(async (words) => {
     await storage.importWords(words);
     await loadData();
     setShowImportModal(false);
     toast.success(t('common.importSuccess'));
-  };
+  }, [loadData, toast]);
 
-  const handleImportExcel = async (words) => {
+  const handleImportExcel = useCallback(async (words) => {
     await storage.importWords(words);
     await loadData();
+    setShowImportExportModal(false);
     toast.success(`${t('common.importedWords')} ${words.length}!`);
-  };
+  }, [loadData, t, toast]);
 
-  const handleExport = () => {
+  const handleExport = useCallback(() => {
     if (vocabulary.length === 0) {
       toast.error(t('common.noWordsToExport'));
       return;
@@ -379,7 +394,48 @@ export default function Page() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     toast.success(t('common.exportSuccess'));
-  };
+  }, [currentSet, t, toast, vocabulary]);
+
+  // Chế độ Ôn tập: Chỉ lấy những từ đến hạn
+  const dueWords = useMemo(() => {
+    const now = new Date();
+    return vocabulary.filter(w => !w.nextReview || new Date(w.nextReview) <= now);
+  }, [vocabulary]);
+
+  // Filter vocabulary based on debounced search
+  const filteredVocabulary = useMemo(() => {
+    const q = debouncedSearchTerm.trim().toLowerCase();
+    if (!q) return vocabulary;
+    return vocabulary.filter(w =>
+      w.term.toLowerCase().includes(q) ||
+      (w.definition && w.definition.toLowerCase().includes(q))
+    );
+  }, [vocabulary, debouncedSearchTerm]);
+
+  const visibleVocabulary = useMemo(
+    () => filteredVocabulary.slice(0, visibleCount),
+    [filteredVocabulary, visibleCount]
+  );
+
+  const hasMoreCards = visibleCount < filteredVocabulary.length;
+
+  useEffect(() => {
+    if (!session || !hasMoreCards || currentMode !== 'browse') return;
+    const node = loadMoreRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount(prev => prev + LOAD_MORE_STEP);
+        }
+      },
+      { rootMargin: '300px' }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [session, hasMoreCards, currentMode]);
 
   if (!session) {
     return (
@@ -389,9 +445,6 @@ export default function Page() {
       </>
     );
   }
-
-  // Chế độ Ôn tập: Chỉ lấy những từ đến hạn
-  const dueWords = vocabulary.filter(w => !w.nextReview || new Date(w.nextReview) <= new Date());
 
   // Mode components render
   if (currentMode === 'flashcards' || currentMode === 'review') {
@@ -492,67 +545,54 @@ export default function Page() {
     );
   }
 
-  // Filter vocabulary based on search
-  const filteredVocabulary = vocabulary.filter(w => 
-    w.term.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
   // Show skeleton while loading
   if (isLoading && mounted) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-[#020617] transition-colors duration-300">
-        <header className="bg-gradient-to-b from-primary-100/50 dark:from-primary-900/20 to-transparent border-b border-gray-200 dark:border-white/5 pt-8 pb-12">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#020617] transition-colors duration-200">
+        <header className="bg-gradient-to-b from-primary-100/50 dark:from-primary-900/20 to-transparent border-b border-gray-200 dark:border-white/5 pt-8 pb-10">
           <div className="max-w-7xl mx-auto px-4 md:px-8">
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div className="space-y-1">
-                  <MotionDiv variant="slide-up" delay={100} className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tighter">
-                    {t('common.welcome')}, <span className="text-primary-600 dark:text-primary-500">{profile?.username || (i18n.language === 'vi' ? 'Bạn' : 'Guest')}</span>
-                  </MotionDiv>
+                  <div className="text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                    {t('common.welcome')}, <span className="text-primary-600 dark:text-primary-400">{profile?.username || (i18n.language === 'vi' ? 'Bạn' : 'Guest')}</span>
+                  </div>
                   <p className="text-gray-500 font-medium text-sm md:text-base">{t('common.syncText')}</p>
                 </div>
-                <Skeleton variant="button" width="120px" />
+                <Skeleton variant="button" width="140px" height="44px" />
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
-                {[1,2,3,4].map((stat, i) => (
-                  <MotionDiv key={i} variant="slide-up" delay={200 + i * 50} className="glass-effect rounded-3xl p-6 border border-white/10 bg-white/5 shadow-xl">
-                    <Skeleton variant="text" width="40%" className="text-xs font-black text-gray-500 uppercase tracking-widest" />
-                    <Skeleton variant="heading" width="30%" className="text-3xl font-black" />
-                  </MotionDiv>
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="glass-effect rounded-2xl p-5 space-y-2">
+                    <Skeleton variant="text" width="45%" />
+                    <Skeleton variant="heading" width="35%" />
+                  </div>
                 ))}
               </div>
             </div>
           </div>
         </header>
-        <main className="max-w-7xl mx-auto px-4 md:px-8 pb-32">
-          <MotionDiv variant="slide-up" delay={300} className="my-8 md:my-12 flex md:grid md:grid-cols-3 lg:grid-cols-6 gap-4 pb-4 overflow-x-auto no-scrollbar snap-x snap-mandatory">
-            {[1,2,3,4,5,6,7,8].map((mode, i) => (
-              <MotionDiv key={mode} variant="slide-up" delay={350 + i * 30} className="group min-w-[140px] md:min-w-0 p-6 glass-effect rounded-[2rem] hover:bg-white/10 transition-all border border-white/5 text-center relative overflow-hidden snap-center">
-                <Skeleton variant="circle" width="48px" height="48px" className="mx-auto mb-3" />
-                <Skeleton variant="text" width="60%" className="mx-auto font-black text-white text-sm" />
-                <Skeleton variant="text" width="40%" className="mx-auto text-[10px] text-gray-500 font-bold uppercase mt-1" />
-              </MotionDiv>
+        <main className="max-w-7xl mx-auto px-4 md:px-8 pb-24">
+          <div className="my-8 flex md:grid md:grid-cols-4 lg:grid-cols-8 gap-3 pb-2 overflow-x-auto no-scrollbar">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((mode) => (
+              <div key={mode} className="min-w-[130px] md:min-w-0 p-4 glass-effect rounded-2xl text-center">
+                <Skeleton variant="circle" width="40px" height="40px" className="mx-auto mb-2" />
+                <Skeleton variant="text" width="65%" className="mx-auto" />
+              </div>
             ))}
-          </MotionDiv>
-          <div className="flex flex-col md:flex-row gap-4 mb-12 md:mb-20">
-            <Skeleton variant="input" />
-            <div className="flex items-center overflow-x-auto no-scrollbar gap-2 md:gap-4 pb-2 md:pb-0">
-              <Skeleton variant="button" width="140px" />
-              <Skeleton variant="button" width="140px" />
-              <Skeleton variant="button" width="48px" />
-              <Skeleton variant="button" width="100px" />
-              <Skeleton variant="button" width="80px" />
+          </div>
+          <div className="flex flex-col md:flex-row gap-3 mb-8">
+            <Skeleton variant="input" height="48px" />
+            <div className="flex items-center gap-2">
+              <Skeleton variant="button" width="130px" height="48px" />
+              <Skeleton variant="button" width="130px" height="48px" />
             </div>
           </div>
-          <MotionDiv variant="slide-up" delay={400} className="relative">
-            <div className="max-h-[calc(100vh-320px)] md:max-h-[850px] overflow-y-auto no-scrollbar pb-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 stagger-1">
-                {[1,2,3,4,5,6].map((i) => (
-                  <SkeletonVocabCard key={i} />
-                ))}
-              </div>
-            </div>
-          </MotionDiv>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <SkeletonVocabCard key={i} />
+            ))}
+          </div>
         </main>
         <Toaster position="top-center" />
       </div>
@@ -571,54 +611,47 @@ export default function Page() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#020617] transition-colors duration-300">
-      <header className="bg-gradient-to-b from-primary-100/50 dark:from-primary-900/20 to-transparent border-b border-gray-200 dark:border-white/5 pt-8 pb-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-mesh opacity-50" aria-hidden="true" />
-        <div className="absolute inset-0 bg-noise opacity-[0.02]" aria-hidden="true" />
+    <div className="min-h-screen bg-gray-50 dark:bg-[#020617] transition-colors duration-200">
+      <header className="bg-gradient-to-b from-primary-100/40 dark:from-primary-900/15 to-transparent border-b border-gray-200/80 dark:border-white/5 pt-7 pb-9 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-mesh opacity-40 pointer-events-none" aria-hidden="true" />
         <div className="max-w-7xl mx-auto px-4 md:px-8 relative">
-          <div className="flex flex-col gap-8">
-            <MotionDiv variant="slide-up" delay={0} className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-              <MotionDiv variant="slide-up" delay={100} className="space-y-1">
-                <h1 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tighter">
-                  {t('common.welcome')}, <span className="text-primary-600 dark:text-primary-500">{profile?.username || (i18n.language === 'vi' ? 'Bạn' : 'Guest')}</span>
+          <div className="flex flex-col gap-6">
+            <MotionDiv variant="fade" className="flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
+              <div className="space-y-1">
+                <h1 className="text-3xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                  {t('common.welcome')}, <span className="text-primary-600 dark:text-primary-400">{profile?.username || (i18n.language === 'vi' ? 'Bạn' : 'Guest')}</span>
                 </h1>
-                <p className="text-gray-500 font-medium text-sm md:text-base">{t('common.syncText')}</p>
-              </MotionDiv>
+                <p className="text-gray-500 dark:text-gray-400 font-medium text-sm md:text-base">{t('common.syncText')}</p>
+              </div>
 
-              <MotionDiv variant="slide-up" delay={150} className="flex items-center gap-4 w-full md:w-auto">
+              <div className="flex items-center gap-2.5 md:gap-3 w-full md:w-auto">
                 <MotionButton
                   onClick={handleLogout}
-                  variant="scale"
-                  className="flex items-center gap-2 px-4 py-2.5 bg-red-50 dark:bg-red-500/10 rounded-xl border border-red-200 dark:border-red-500/20 hover:bg-red-100 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 transition-all shadow-sm font-semibold text-sm group"
+                  className="flex items-center gap-2 px-3.5 py-2.5 bg-red-50 dark:bg-red-500/10 rounded-xl border border-red-200 dark:border-red-500/20 hover:bg-red-100 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 shadow-sm font-semibold text-sm"
                   title={t('common.logout')}
                 >
-                  <motion.svg className="w-4 h-4" animate={{ rotate: [0, 10, -10, 0] }} transition={{ duration: 0.5 }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </motion.svg>
+                  </svg>
                   <span className="hidden sm:inline">{t('common.logout')}</span>
                 </MotionButton>
                 <MotionButton
                   onClick={toggleLanguage}
-                  variant="scale"
-                  className="p-3 bg-white dark:bg-white/10 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/20 transition-all shadow-sm font-bold text-xs"
+                  className="px-3.5 py-2.5 bg-white dark:bg-white/[0.06] text-gray-700 dark:text-gray-200 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 shadow-sm font-bold text-xs"
                   title={t('common.language')}
                 >
                   {i18n.language === 'vi' ? 'VN' : 'EN'}
                 </MotionButton>
                 <MotionButton
                   onClick={toggleTheme}
-                  variant="scale"
-                  className="p-3 bg-white dark:bg-white/10 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/20 transition-all shadow-sm"
+                  className="p-2.5 bg-white dark:bg-white/[0.06] rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 shadow-sm"
                   aria-label={theme === 'dark' ? t('common.lightMode') : t('common.darkMode')}
                 >
-                  <motion.span
-                    animate={{ rotate: theme === 'dark' ? 180 : 0, scale: [1, 1.2, 1] }}
-                    transition={{ duration: 0.3 }}
-                  >
+                  <span className="inline-block transition-transform duration-200">
                     {theme === 'dark' ? '☀️' : '🌙'}
-                  </motion.span>
+                  </span>
                 </MotionButton>
-                <MotionDiv variant="slide-up" delay={200} className="flex-1 md:flex-none">
+                <div className="flex-1 md:flex-none">
                   <SetSelector
                     sets={sets}
                     currentSet={currentSet}
@@ -626,164 +659,156 @@ export default function Page() {
                     onCreateSet={handleCreateSet}
                     onDeleteSet={handleDeleteSet}
                   />
-                </MotionDiv>
-              </MotionDiv>
+                </div>
+              </div>
             </MotionDiv>
 
             {/* Stats Dashboard */}
-            <MotionDiv variant="slide-up" delay={200} stagger={80} className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 md:gap-4 w-full">
               {[
-                { label: t('common.notLearned'), val: statusCounts.notLearned, color: 'blue', icon: '🆕', bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/20' },
-                { label: t('common.learning'), val: statusCounts.learning, color: 'amber', icon: '⚡', bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/20' },
-                { label: t('common.mastered'), val: statusCounts.learned, color: 'emerald', icon: '🎓', bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/20' },
-                { label: t('common.due'), val: statusCounts.due, color: 'rose', icon: '📅', bg: 'bg-rose-500/10', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/20' }
+                { label: t('common.notLearned'), val: statusCounts.notLearned, icon: '🆕', bg: 'bg-blue-500/[0.07] dark:bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/20' },
+                { label: t('common.learning'), val: statusCounts.learning, icon: '⚡', bg: 'bg-amber-500/[0.07] dark:bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/20' },
+                { label: t('common.mastered'), val: statusCounts.learned, icon: '🎓', bg: 'bg-emerald-500/[0.07] dark:bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/20' },
+                { label: t('common.due'), val: statusCounts.due, icon: '📅', bg: 'bg-rose-500/[0.07] dark:bg-rose-500/10', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/20' }
               ].map((stat, i) => (
-                <MotionDiv key={i} variant="slide-up" className={`glass-effect rounded-3xl p-6 border ${stat.border} ${stat.bg} shadow-xl group`} whileHover={{ y: -2, boxShadow: '0 20px 40px -10px rgba(0,0,0,0.15)' }}>
-                  <div className="text-xs font-black text-gray-500 uppercase tracking-widest mb-1">{stat.label}</div>
-                  <div className={`text-3xl font-black ${stat.text} flex items-center justify-between`}>
-                    <motion.span 
-                      animate={{ scale: [1, 1.05, 1] }} 
-                      transition={{ delay: i * 0.1, duration: 0.8, repeat: Infinity, repeatDelay: 2 }}
-                    >
-                      {stat.val}
-                    </motion.span>
-                    <span className="text-2xl opacity-30">{stat.icon}</span>
+                <div
+                  key={i}
+                  className={`rounded-2xl p-4 md:p-5 border ${stat.border} ${stat.bg} shadow-sm transition-transform duration-200 ease-out hover:-translate-y-0.5`}
+                >
+                  <div className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">{stat.label}</div>
+                  <div className={`text-2xl md:text-3xl font-extrabold ${stat.text} flex items-center justify-between`}>
+                    <span>{stat.val}</span>
+                    <span className="text-xl md:text-2xl opacity-35">{stat.icon}</span>
                   </div>
-                </MotionDiv>
+                </div>
               ))}
-            </MotionDiv>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 md:px-8 pb-32">
+      <main className="max-w-7xl mx-auto px-4 md:px-8 pb-24">
         {/* Study Modes Horizontal Scroll on Mobile, Grid on Desktop */}
-        <MotionDiv 
-          variant="slide-up" 
-          delay={300} 
-          stagger={40}
-          className="my-8 md:my-12 flex md:grid md:grid-cols-3 lg:grid-cols-6 gap-4 pb-4 overflow-x-auto no-scrollbar snap-x snap-mandatory"
-        >
-          {studyModes.map((mode, i) => (
+        <div className="my-7 md:my-9 flex md:grid md:grid-cols-4 lg:grid-cols-8 gap-3 pb-2 overflow-x-auto no-scrollbar snap-x snap-mandatory">
+          {studyModes.map((mode) => (
             <MotionButton
               key={mode.id}
               onClick={() => setCurrentMode(mode.id)}
-              variant="scale"
-              className="group min-w-[140px] md:min-w-0 p-6 glass-effect rounded-[2rem] hover:bg-white/10 transition-all border border-white/5 text-center relative overflow-hidden snap-center"
-              whileHover={{ y: -2, boxShadow: '0 16px 32px -8px rgba(0,0,0,0.12)' }}
+              className="group min-w-[126px] md:min-w-0 p-4 md:p-5 glass-effect rounded-2xl hover:bg-white dark:hover:bg-white/[0.08] hover:border-primary-500/30 hover:-translate-y-0.5 text-center snap-center"
             >
-              <motion.div 
-                className="text-3xl mb-3" 
-                animate={{ scale: [1, 1.1, 1] }}
-                transition={{ delay: i * 0.1, duration: 1.5, repeat: Infinity, repeatDelay: 2 }}
-              >
+              <div className="text-2xl md:text-3xl mb-2 transition-transform duration-200 group-hover:scale-110">
                 {mode.icon}
-              </motion.div>
-              <div className="font-black text-white text-sm">{mode.label}</div>
-              <div className="text-[10px] text-gray-500 font-bold uppercase mt-1">{mode.desc}</div>
+              </div>
+              <div className="font-bold text-gray-900 dark:text-white text-xs md:text-sm">{mode.label}</div>
+              {mode.desc && (
+                <div className="text-[10px] text-gray-500 dark:text-gray-400 font-semibold uppercase mt-0.5 line-clamp-1">{mode.desc}</div>
+              )}
             </MotionButton>
           ))}
-        </MotionDiv>
+        </div>
 
         {/* Action Bar */}
-        <MotionDiv variant="slide-up" delay={400} className="flex flex-col md:flex-row gap-4 mb-12 md:mb-20">
-          <MotionDiv variant="slide-left" className="w-full md:flex-1">
+        <div className="flex flex-col md:flex-row gap-3 md:gap-4 mb-8 md:mb-10">
+          <div className="relative w-full md:flex-1">
             <input
               type="text"
               placeholder={t('common.search')}
-              className="input w-full md:flex-1 px-6 md:px-8 py-4 md:py-5 rounded-2xl md:rounded-3xl text-white outline-none focus:border-primary-500 transition-all text-sm md:text-base"
+              className="input w-full px-5 md:px-6 py-3.5 md:py-4 pr-11 rounded-2xl text-gray-900 dark:text-white text-sm md:text-base"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               aria-label={t('common.search')}
             />
-          </MotionDiv>
-          <MotionDiv variant="slide-right" stagger={50} className="flex items-center overflow-x-auto no-scrollbar gap-2 md:gap-4 pb-2 md:pb-0">
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-gray-200/80 dark:bg-white/10 text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-white/20 flex items-center justify-center text-xs transition-colors"
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          <div className="flex items-center overflow-x-auto no-scrollbar gap-2 md:gap-3 pb-1 md:pb-0">
             <MotionButton
               onClick={() => setShowAddModal(true)}
-              variant="scale"
-              className="px-6 md:px-10 py-4 md:py-5 bg-white text-black rounded-2xl md:rounded-3xl font-black hover:scale-105 transition-all shadow-xl shadow-white/5 flex items-center justify-center gap-2 text-sm md:text-base whitespace-nowrap shrink-0"
+              className="px-5 md:px-7 py-3.5 md:py-4 bg-gradient-primary text-white rounded-2xl font-bold hover:shadow-lg hover:shadow-primary-500/25 hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm md:text-base whitespace-nowrap shrink-0"
             >
-              <motion.span animate={{ rotate: [0, 90, 0] }} transition={{ duration: 1, repeat: Infinity, repeatDelay: 3 }}>+</motion.span>
+              <span>+</span>
               <span>{t('common.addWord')}</span>
             </MotionButton>
             <MotionButton
               onClick={handleAutoFill}
               disabled={isAutoFilling}
-              variant="scale"
-              className="px-6 md:px-8 py-4 md:py-5 glass-effect rounded-2xl md:rounded-3xl font-black hover:bg-white/10 transition-all border border-white/10 text-white flex items-center justify-center gap-2 group text-sm md:text-base whitespace-nowrap shrink-0"
+              className="px-4 md:px-6 py-3.5 md:py-4 glass-effect rounded-2xl font-bold hover:bg-white dark:hover:bg-white/10 text-gray-800 dark:text-white flex items-center justify-center gap-2 group text-sm md:text-base whitespace-nowrap shrink-0"
             >
               {isAutoFilling ? (
                 <>
-                  <motion.div className="w-4 h-4 md:w-5 md:h-5 border-[3px] md:border-4 border-white/20 border-t-white rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-primary-500/30 border-t-primary-500 rounded-full animate-spin" />
                   <span>{Math.round((autoFillProgress.current / autoFillProgress.total) * 100) || 0}%</span>
                 </>
               ) : (
                 <>
-                  <motion.span className="group-hover:rotate-12 transition-transform">🖼️</motion.span>
-                  <span className="md:inline">{t('common.autoFill')}</span>
+                  <span>🖼️</span>
+                  <span>{t('common.autoFill')}</span>
                 </>
               )}
             </MotionButton>
             <MotionButton
               onClick={() => setShowDeleteImagesModal(true)}
-              variant="scale"
-              className="px-4 py-4 md:py-5 glass-effect rounded-2xl md:rounded-3xl font-black hover:bg-white/10 transition-all border border-white/10 text-white flex items-center justify-center gap-2 text-sm md:text-base whitespace-nowrap shrink-0"
+              className="px-4 py-3.5 md:py-4 glass-effect rounded-2xl font-bold hover:bg-white dark:hover:bg-white/10 text-gray-800 dark:text-white flex items-center justify-center text-sm md:text-base whitespace-nowrap shrink-0"
               title={t('common.deleteImages') || 'Xóa ảnh'}
             >
               🗑️
             </MotionButton>
             <MotionButton
               onClick={() => setShowImportModal(true)}
-              variant="scale"
-              className="px-4 md:px-8 py-4 md:py-5 glass-effect rounded-2xl md:rounded-3xl font-black hover:bg-white/10 transition-all border border-white/10 text-white text-sm md:text-base whitespace-nowrap shrink-0"
+              className="px-4 md:px-6 py-3.5 md:py-4 glass-effect rounded-2xl font-bold hover:bg-white dark:hover:bg-white/10 text-gray-800 dark:text-white text-sm md:text-base whitespace-nowrap shrink-0"
               title="Nhập dữ liệu"
             >
               📥 <span className="hidden md:inline">{t('common.import')}</span>
             </MotionButton>
             <MotionButton
               onClick={() => setShowImportExportModal(true)}
-              variant="scale"
-              className="px-4 md:px-8 py-4 md:py-5 bg-green-500/10 border border-green-500/20 text-green-400 rounded-2xl md:rounded-3xl font-black hover:bg-green-500/20 transition-all text-sm md:text-base whitespace-nowrap shrink-0"
+              className="px-4 md:px-6 py-3.5 md:py-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 rounded-2xl font-bold hover:bg-emerald-500/20 text-sm md:text-base whitespace-nowrap shrink-0"
               title="Import/Export Excel"
             >
               📊 <span className="hidden md:inline">Excel</span>
             </MotionButton>
-          </MotionDiv>
-        </MotionDiv>
-
-        {/* Vocabulary Grid - Restricted Height with Scroll */}
-        <MotionDiv variant="slide-up" delay={500} className="relative">
-          <div className="max-h-[calc(100vh-320px)] md:max-h-[850px] overflow-y-auto no-scrollbar pb-10">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 stagger-1">
-              {filteredVocabulary.length > 0 ? (
-                filteredVocabulary.map((word, index) => (
-                  <VocabCard
-                    key={word.id}
-                    word={word}
-                    index={index}
-                    onEdit={(w) => { setEditWord(w); setShowAddModal(true); }}
-                    onDelete={(id) => handleDeleteWord(id)}
-                    onToggleStar={handleToggleStar}
-                  />
-                ))
-              ) : (
-                <MotionDiv variant="scale" className="col-span-full py-20 text-center glass-effect rounded-[2.5rem] border border-white/5">
-                  <motion.div 
-                    className="text-5xl mb-4" 
-                    animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
-                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-                  >
-                    🔍
-                  </motion.div>
-                  <h3 className="text-xl font-bold text-white">{t('common.noWords')}</h3>
-                  <p className="text-gray-500 mt-2">{t('common.trySearch')}</p>
-                </MotionDiv>
-              )}
-            </div>
           </div>
-          {/* Fading overlay at the bottom to indicate more content */}
-          <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-gray-50 dark:from-[#020617] to-transparent pointer-events-none z-10" />
-        </MotionDiv>
+        </div>
+
+        {/* Vocabulary Grid - Natural smooth scroll + progressive rendering */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
+          {visibleVocabulary.length > 0 ? (
+            visibleVocabulary.map((word) => (
+              <VocabCard
+                key={word.id}
+                word={word}
+                onEdit={handleEditWord}
+                onDelete={handleDeleteWord}
+                onToggleStar={handleToggleStar}
+              />
+            ))
+          ) : (
+            <div className="col-span-full py-16 text-center glass-effect rounded-[2rem]">
+              <div className="text-5xl mb-3">🔍</div>
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white">{t('common.noWords')}</h3>
+              <p className="text-gray-500 dark:text-gray-400 mt-1.5 text-sm">{t('common.trySearch')}</p>
+            </div>
+          )}
+        </div>
+
+        {hasMoreCards && (
+          <div ref={loadMoreRef} className="mt-8 flex justify-center">
+            <MotionButton
+              onClick={() => setVisibleCount(prev => prev + LOAD_MORE_STEP)}
+              className="px-6 py-3 glass-effect rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-white dark:hover:bg-white/10"
+            >
+              {`${filteredVocabulary.length - visibleCount} +`}
+            </MotionButton>
+          </div>
+        )}
       </main>
 
       <AddWordModal isOpen={showAddModal} onClose={() => { setShowAddModal(false); setEditWord(null); setHighlightedWord(''); }} onSave={handleAddWord} editWord={editWord} initialTerm={highlightedWord} />

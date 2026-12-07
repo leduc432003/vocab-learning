@@ -50,7 +50,7 @@ export default function SetSelector({ sets, currentSet, onSelectSet, onCreateSet
                         className="fixed inset-0 z-40"
                         onClick={() => setShowDropdown(false)}
                     />
-                    <div className="absolute top-full mt-2 left-0 right-0 md:left-0 md:right-auto md:w-80 glass-effect rounded-xl shadow-2xl z-50 overflow-hidden bg-white/90 dark:bg-gray-900/90 border border-gray-200 dark:border-white/10">
+                    <div className="absolute top-full mt-2 left-0 right-0 md:left-0 md:right-auto md:w-80 glass-strong rounded-xl shadow-xl z-50 overflow-hidden animate-slide-down">
                         <div className="max-h-96 overflow-y-auto">
                             {sets.map(set => (
                                 <div
@@ -107,8 +107,8 @@ export default function SetSelector({ sets, currentSet, onSelectSet, onCreateSet
 
             {/* Create Set Modal */}
             {showCreateModal && (
-                <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="glass-effect rounded-2xl p-8 max-w-md w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-white/10">
+                <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
+                    <div className="glass-strong rounded-2xl p-8 max-w-md w-full animate-in zoom-in duration-300">
                         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">{t('setSelector.createNewSet')}</h2>
 
                         <div className="space-y-4">
