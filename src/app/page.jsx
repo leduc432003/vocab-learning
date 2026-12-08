@@ -6,6 +6,7 @@ import { Toaster, toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import '../i18n';
 import { storage } from '../utils/storage';
+import { applyTheme, nextTheme, normalizeTheme, THEME_META } from '../utils/theme';
 import { supabase } from '../utils/supabaseClient';
 import { fillMissingImages } from '../utils/imageService';
 import Auth from '../components/Auth';
@@ -128,7 +129,7 @@ export default function Page() {
     setIsLoading(true);
     const userProfile = await storage.getProfile();
     setProfile(userProfile);
-    if (userProfile?.theme) setTheme(userProfile.theme);
+    if (userProfile?.theme) setTheme(normalizeTheme(userProfile.theme));
     await loadData();
     setIsLoading(false);
   };
@@ -145,17 +146,16 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    applyTheme(theme);
     if (session) storage.setTheme(theme);
   }, [theme, session]);
 
   const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+    setTheme(prev => nextTheme(prev));
   };
+
+  const currentThemeMeta = THEME_META[normalizeTheme(theme)];
+  const nextThemeMeta = THEME_META[nextTheme(theme)];
 
   const handleLogout = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
@@ -645,10 +645,11 @@ export default function Page() {
                 <MotionButton
                   onClick={toggleTheme}
                   className="p-2.5 bg-white dark:bg-white/[0.06] rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 shadow-sm"
-                  aria-label={theme === 'dark' ? t('common.lightMode') : t('common.darkMode')}
+                  aria-label={t('common.switchTo', { mode: t(nextThemeMeta.labelKey) })}
+                  title={t('common.switchTo', { mode: t(nextThemeMeta.labelKey) })}
                 >
                   <span className="inline-block transition-transform duration-200">
-                    {theme === 'dark' ? '☀️' : '🌙'}
+                    {currentThemeMeta.icon}
                   </span>
                 </MotionButton>
                 <div className="flex-1 md:flex-none">

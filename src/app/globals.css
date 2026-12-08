@@ -51,6 +51,38 @@
     --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
     --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Palette channels consumed by tailwind.config.js (space separated for rgb() alpha support).
+       Light theme keeps the exact Tailwind gray scale and the original primary scale. */
+    --c-white: 255 255 255;
+    --c-gray-50: 249 250 251;
+    --c-gray-100: 243 244 246;
+    --c-gray-200: 229 231 235;
+    --c-gray-300: 209 213 219;
+    --c-gray-400: 156 163 175;
+    --c-gray-500: 107 114 128;
+    --c-gray-600: 75 85 99;
+    --c-gray-700: 55 65 81;
+    --c-gray-800: 31 41 55;
+    --c-gray-900: 17 24 39;
+    --c-gray-950: 3 7 18;
+
+    --c-primary-50: 245 247 255;
+    --c-primary-100: 235 240 255;
+    --c-primary-200: 214 224 255;
+    --c-primary-300: 184 201 255;
+    --c-primary-400: 143 163 255;
+    --c-primary-500: 102 126 234;
+    --c-primary-600: 85 104 211;
+    --c-primary-700: 68 81 184;
+    --c-primary-800: 52 61 148;
+    --c-primary-900: 42 49 119;
+    --c-primary-950: 30 27 75;
+
+    /* Gradients live in variables so component classes built with @apply
+       (.btn-primary, .progress-bar, .text-gradient-primary) follow the theme too. */
+    --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-mesh: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(102, 126, 234, 0.15), transparent), radial-gradient(ellipse 80% 50% at 50% 120%, rgba(118, 75, 162, 0.15), transparent);
   }
 
   .dark {
@@ -86,6 +118,40 @@
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3);
     --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
+  }
+
+  /* Fresh green (mint) mode — a light theme with low-glare green-tinted neutrals
+     and an emerald accent. Dark and light modes never read these values. */
+  .theme-mint {
+    color-scheme: light;
+
+    --c-white: 247 252 249;
+    --c-gray-50: 238 246 241;
+    --c-gray-100: 227 239 232;
+    --c-gray-200: 213 232 221;
+    --c-gray-300: 188 216 203;
+    --c-gray-400: 111 140 125;
+    --c-gray-500: 82 112 95;
+    --c-gray-600: 69 99 85;
+    --c-gray-700: 53 80 63;
+    --c-gray-800: 37 64 47;
+    --c-gray-900: 13 43 31;
+    --c-gray-950: 6 26 18;
+
+    --c-primary-50: 236 253 245;
+    --c-primary-100: 209 250 229;
+    --c-primary-200: 167 243 208;
+    --c-primary-300: 110 231 183;
+    --c-primary-400: 16 185 129;
+    --c-primary-500: 5 150 105;
+    --c-primary-600: 4 120 87;
+    --c-primary-700: 6 95 70;
+    --c-primary-800: 6 78 59;
+    --c-primary-900: 2 44 34;
+    --c-primary-950: 1 31 23;
+
+    --gradient-primary: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    --gradient-mesh: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(5, 150, 105, 0.16), transparent), radial-gradient(ellipse 80% 50% at 50% 120%, rgba(4, 120, 87, 0.14), transparent);
   }
 
   * {

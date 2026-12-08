@@ -11,6 +11,8 @@ export default {
     theme: {
         extend: {
             colors: {
+                // Off-white switch: mint mode tints pure-white surfaces by ~3%
+                white: 'rgb(var(--c-white) / <alpha-value>)',
                 // Semantic color tokens
                 surface: {
                     50: '#ffffff',
@@ -25,18 +27,33 @@ export default {
                     900: '#171717',
                     950: '#0a0a0a',
                 },
+                // Neutrals follow CSS variables so a whole theme can be swapped
+                // without duplicating a single `dark:` utility.
+                gray: {
+                    50: 'rgb(var(--c-gray-50) / <alpha-value>)',
+                    100: 'rgb(var(--c-gray-100) / <alpha-value>)',
+                    200: 'rgb(var(--c-gray-200) / <alpha-value>)',
+                    300: 'rgb(var(--c-gray-300) / <alpha-value>)',
+                    400: 'rgb(var(--c-gray-400) / <alpha-value>)',
+                    500: 'rgb(var(--c-gray-500) / <alpha-value>)',
+                    600: 'rgb(var(--c-gray-600) / <alpha-value>)',
+                    700: 'rgb(var(--c-gray-700) / <alpha-value>)',
+                    800: 'rgb(var(--c-gray-800) / <alpha-value>)',
+                    900: 'rgb(var(--c-gray-900) / <alpha-value>)',
+                    950: 'rgb(var(--c-gray-950) / <alpha-value>)',
+                },
                 primary: {
-                    50: '#f5f7ff',
-                    100: '#ebf0ff',
-                    200: '#d6e0ff',
-                    300: '#b8c9ff',
-                    400: '#8fa3ff',
-                    500: '#667eea',
-                    600: '#5568d3',
-                    700: '#4451b8',
-                    800: '#343d94',
-                    900: '#2a3177',
-                    950: '#1e1b4b',
+                    50: 'rgb(var(--c-primary-50) / <alpha-value>)',
+                    100: 'rgb(var(--c-primary-100) / <alpha-value>)',
+                    200: 'rgb(var(--c-primary-200) / <alpha-value>)',
+                    300: 'rgb(var(--c-primary-300) / <alpha-value>)',
+                    400: 'rgb(var(--c-primary-400) / <alpha-value>)',
+                    500: 'rgb(var(--c-primary-500) / <alpha-value>)',
+                    600: 'rgb(var(--c-primary-600) / <alpha-value>)',
+                    700: 'rgb(var(--c-primary-700) / <alpha-value>)',
+                    800: 'rgb(var(--c-primary-800) / <alpha-value>)',
+                    900: 'rgb(var(--c-primary-900) / <alpha-value>)',
+                    950: 'rgb(var(--c-primary-950) / <alpha-value>)',
                 },
                 secondary: {
                     50: '#faf5ff',
@@ -175,14 +192,14 @@ export default {
                 'danger-glow': '0 0 20px -5px rgb(239 68 68 / 0.5), 0 0 40px -10px rgb(239 68 68 / 0.3)',
             },
             backgroundImage: {
-                'gradient-primary': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'gradient-primary': 'var(--gradient-primary)',
                 'gradient-secondary': 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
                 'gradient-success': 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
                 'gradient-warning': 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
                 'gradient-danger': 'linear-gradient(135deg, #fc5c7d 0%, #6a82fb 100%)',
                 'gradient-surface': 'linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)',
                 'gradient-glass': 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 100%)',
-                'gradient-mesh': 'radial-gradient(ellipse 80% 50% at 50% -20%,rgba(102,126,234,0.15),transparent),radial-gradient(ellipse 80% 50% at 50% 120%,rgba(118,75,162,0.15),transparent)',
+                'gradient-mesh': 'var(--gradient-mesh)',
                 'noise': "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")",
             },
             animation: {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { storage } from '../utils/storage';
 import { useTranslation } from 'react-i18next';
+import { THEME_META, nextTheme, normalizeTheme } from '../utils/theme';
 
 export default function FlashcardsMode({ vocabulary, statusCounts, onUpdateSRS, onToggleStar, onExit, theme, toggleTheme }) {
     const { t } = useTranslation();
@@ -159,6 +160,8 @@ export default function FlashcardsMode({ vocabulary, statusCounts, onUpdateSRS, 
     }
 
     const currentCard = cards[currentIndex];
+    const currentThemeMeta = THEME_META[normalizeTheme(theme)];
+    const nextThemeMeta = THEME_META[nextTheme(theme)];
 
     return (
         <div className="h-[100dvh] bg-gray-50 dark:bg-[#020617] flex flex-col p-2 md:p-8 font-sans overflow-hidden transition-colors duration-300">
@@ -172,9 +175,10 @@ export default function FlashcardsMode({ vocabulary, statusCounts, onUpdateSRS, 
                         <button
                             onClick={toggleTheme}
                             className="p-2 bg-white dark:bg-white/5 rounded-lg border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/20 transition-all text-sm"
-                            title={theme === 'dark' ? 'Chế độ sáng' : 'Chế độ tối'}
+                            aria-label={t('common.switchTo', { mode: t(nextThemeMeta.labelKey) })}
+                            title={t('common.switchTo', { mode: t(nextThemeMeta.labelKey) })}
                         >
-                            {theme === 'dark' ? '☀️' : '🌙'}
+                            {currentThemeMeta.icon}
                         </button>
                     </div>
                     <div className="flex gap-3 md:gap-8 px-4 py-1.5 rounded-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 scale-90 md:scale-100 shadow-sm dark:shadow-none">
